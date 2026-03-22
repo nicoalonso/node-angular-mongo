@@ -1,0 +1,3615 @@
+openapi: 3.0.0
+info:
+  title: 'Library API'
+  description: 'Library API'
+  version: v1.0.0
+servers:
+  -
+    url: 'https://library-core.portafolio.loc/library/v1'
+    description: 'Local server'
+paths:
+  /authors:
+    get:
+      tags:
+        - Authors
+      summary: 'List Authors'
+      description: 'Get a list of authors with optional filters and pagination.'
+      operationId: v1ListAuthors
+      parameters:
+        -
+          name: name
+          in: query
+          description: 'Filter by name'
+          schema:
+            type: string
+            maxLength: 255
+            minLength: 3
+        -
+          name: realName
+          in: query
+          description: 'Filter by real name'
+          schema:
+            type: string
+            maxLength: 255
+            minLength: 3
+        -
+          name: nationality
+          in: query
+          description: 'Filter by nationality'
+          schema:
+            type: string
+            maxLength: 255
+            minLength: 3
+        -
+          name: createdBy
+          in: query
+          description: 'Filter by created user'
+          schema:
+            type: string
+            maxLength: 255
+            minLength: 3
+        -
+          name: fromCreatedAt
+          in: query
+          description: 'Filter by created date (Greater than or equal)'
+          schema:
+            oneOf:
+              -
+                type: string
+                format: date
+              -
+                type: string
+                format: date-time
+              -
+                type: string
+                format: date
+              -
+                type: string
+                format: date-time
+          examples:
+            ShortDate:
+              summary: 'Short date string format'
+              value: '2025-01-01'
+            DateTime:
+              summary: 'Date string format'
+              value: '2025-01-01T00:00:00+01:00'
+        -
+          name: toCreatedAt
+          in: query
+          description: 'Filter by created date (Less than or equal)'
+          schema:
+            oneOf:
+              -
+                type: string
+                format: date
+              -
+                type: string
+                format: date-time
+              -
+                type: string
+                format: date
+              -
+                type: string
+                format: date-time
+          examples:
+            ShortDate:
+              summary: 'Short date string format'
+              value: '2025-01-01'
+            DateTime:
+              summary: 'Date string format'
+              value: '2025-01-01T00:00:00+01:00'
+        -
+          name: page
+          in: query
+          description: 'Set page'
+          schema:
+            type: integer
+            default: 1
+            minimum: 1
+        -
+          name: limit
+          in: query
+          description: 'Limit rows per page'
+          schema:
+            type: integer
+            default: 10
+            maximum: 100
+            minimum: 5
+        -
+          name: sort
+          in: query
+          description: 'Sort list by fields'
+          schema:
+            type: string
+          examples:
+            SortDesc:
+              summary: 'Sort desc'
+              value: '-createdAt'
+            Multiple:
+              summary: Multiple
+              value: '-createdAt,+name'
+      responses:
+        '200':
+          description: 'List of Authors'
+          content:
+            application/json:
+              schema:
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/Author' } }
+                  pagination: { $ref: '#/components/schemas/PaginationView' }
+                type: object
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/JWTNotFound'
+        '404':
+          $ref: '#/components/responses/ObjectNotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+    post:
+      tags:
+        - Authors
+      summary: 'Create Author'
+      description: 'Create a new author with the provided details.'
+      operationId: v1CreateAuthor
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthorPayload'
+      responses:
+        '201':
+          description: 'Author created successfully'
+          content:
+            application/json:
+              schema:
+                properties:
+                  data: { $ref: '#/components/schemas/Author' }
+                type: object
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/JWTNotFound'
+        '404':
+          $ref: '#/components/responses/ObjectNotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  '/authors/{authorId}':
+    get:
+      tags:
+        - Authors
+      summary: 'Get Author'
+      description: 'Retrieve details of a specific author by their ID.'
+      operationId: v1GetAuthor
+      parameters:
+        -
+          name: authorId
+          in: path
+          description: 'Author ID'
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: 'Author details'
+          content:
+            application/json:
+              schema:
+                properties:
+                  data: { $ref: '#/components/schemas/Author' }
+                type: object
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/JWTNotFound'
+        '404':
+          $ref: '#/components/responses/ObjectNotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+    put:
+      tags:
+        - Authors
+      summary: 'Update Author'
+      description: 'Update the details of an existing author by their ID.'
+      operationId: v1UpdateAuthor
+      parameters:
+        -
+          name: authorId
+          in: path
+          description: 'Author ID'
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthorPayload'
+      responses:
+        '204':
+          description: 'Author updated successfully'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/JWTNotFound'
+        '404':
+          $ref: '#/components/responses/ObjectNotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+    delete:
+      tags:
+        - Authors
+      summary: 'Delete Author'
+      description: 'Delete an existing author by their ID.'
+      operationId: v1DeleteAuthor
+      parameters:
+        -
+          name: authorId
+          in: path
+          description: 'Author ID'
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: 'Author deleted successfully'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/JWTNotFound'
+        '404':
+          $ref: '#/components/responses/ObjectNotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /books:
+    get:
+      tags:
+        - Books
+      summary: 'Get all books'
+      description: 'Get a list of all books with optional filters and pagination'
+      operationId: v1ListBooks
+      parameters:
+        -
+          name: title
+          in: query
+          description: 'Filter by title'
+          schema:
+            type: string
+            maxLength: 255
+            minLength: 3
+        -
+          name: author
+          in: query
+          description: 'Filter by author name'
+          schema:
+            type: string
+            maxLength: 255
+            minLength: 3
+        -
+          name: editorial
+          in: query
+          description: 'Filter by editorial name'
+          schema:
+            type: string
+            maxLength: 255
+            minLength: 3
+        -
+          name: isbn
+          in: query
+          description: 'Filter by ISBN'
+          schema:
+            type: string
+            maxLength: 255
+            minLength: 3
+        -
+          name: language
+          in: query
+          description: 'Filter by language'
+          schema:
+            type: string
+            maxLength: 255
+            minLength: 3
+        -
+          name: fromPublishedAt
+          in: query
+          description: 'Filter by published date (Greater than or equal)'
+          schema:
+            oneOf:
+              -
+                type: string
+                format: date
+              -
+                type: string
+                format: date-time
+              -
+                type: string
+                format: date
+              -
+                type: string
+                format: date-time
+          examples:
+            ShortDate:
+              summary: 'Short date string format'
+              value: '2025-01-01'
+            DateTime:
+              summary: 'Date string format'
+              value: '2025-01-01T00:00:00+01:00'
+        -
+          name: toPublishedAt
+          in: query
+          description: 'Filter by published date (Less than or equal)'
+          schema:
+            oneOf:
+              -
+                type: string
+                format: date
+              -
+                type: string
+                format: date-time
+              -
+                type: string
+                format: date
+              -
+                type: string
+                format: date-time
+          examples:
+            ShortDate:
+              summary: 'Short date string format'
+              value: '2025-01-01'
+            DateTime:
+              summary: 'Date string format'
+              value: '2025-01-01T00:00:00+01:00'
+        -
+          name: price
+          in: query
+          description: 'Filter by price'
+          schema:
+            type: number
+            format: float
+            minimum: 1
+        -
+          name: saleable
+          in: query
+          description: 'Filter by saleable'
+          schema:
+            type: boolean
+        -
+          name: createdBy
+          in: query
+          description: 'Filter by created user'
+          schema:
+            type: string
+            maxLength: 255
+            minLength: 3
+        -
+          name: fromCreatedAt
+          in: query
+          description: 'Filter by created date (Greater than or equal)'
+          schema:
+            oneOf:
+              -
+                type: string
+                format: date
+              -
+                type: string
+                format: date-time
+              -
+                type: string
+                format: date
+              -
+                type: string
+                format: date-time
+          examples:
+            ShortDate:
+              summary: 'Short date string format'
+              value: '2025-01-01'
+            DateTime:
+              summary: 'Date string format'
+              value: '2025-01-01T00:00:00+01:00'
+        -
+          name: toCreatedAt
+          in: query
+          description: 'Filter by created date (Less than or equal)'
+          schema:
+            oneOf:
+              -
+                type: string
+                format: date
+              -
+                type: string
+                format: date-time
+              -
+                type: string
+                format: date
+              -
+                type: string
+                format: date-time
+          examples:
+            ShortDate:
+              summary: 'Short date string format'
+              value: '2025-01-01'
+            DateTime:
+              summary: 'Date string format'
+              value: '2025-01-01T00:00:00+01:00'
+        -
+          name: page
+          in: query
+          description: 'Set page'
+          schema:
+            type: integer
+            default: 1
+            minimum: 1
+        -
+          name: limit
+          in: query
+          description: 'Limit rows per page'
+          schema:
+            type: integer
+            default: 10
+            maximum: 100
+            minimum: 5
+        -
+          name: sort
+          in: query
+          description: 'Sort list by fields'
+          schema:
+            type: string
+          examples:
+            SortDesc:
+              summary: 'Sort desc'
+              value: '-createdAt'
+            Multiple:
+              summary: Multiple
+              value: '-createdAt,+title'
+      responses:
+        '200':
+          description: 'List of Authors'
+          content:
+            application/json:
+              schema:
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/Book' } }
+                  pagination: { $ref: '#/components/schemas/PaginationView' }
+                type: object
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/JWTNotFound'
+        '404':
+          $ref: '#/components/responses/ObjectNotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+    post:
+      tags:
+        - Books
+      summary: 'Create a new book'
+      description: 'Create a new book with the provided information'
+      operationId: v1CreateBook
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookPayload'
+      responses:
+        '201':
+          description: 'Author created successfully'
+          content:
+            application/json:
+              schema:
+                properties:
+                  data: { $ref: '#/components/schemas/Book' }
+                type: object
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/JWTNotFound'
+        '404':
+          $ref: '#/components/responses/ObjectNotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  '/books/{bookId}':
+    get:
+      tags:
+        - Books
+      summary: 'Get a book by ID'
+      description: 'Get a book by its unique ID'
+      operationId: v1GetBookById
+      parameters:
+        -
+          name: bookId
+          in: path
+          description: 'The unique ID of the book'
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: 'Book found successfully'
+          content:
+            application/json:
+              schema:
+                properties:
+                  data: { $ref: '#/components/schemas/Book' }
+                type: object
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/JWTNotFound'
+        '404':
+          $ref: '#/components/responses/ObjectNotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+    put:
+      tags:
+        - Books
+      summary: 'Update a book by ID'
+      description: 'Update a book by its unique ID with the provided information'
+      operationId: v1UpdateBookById
+      parameters:
+        -
+          name: bookId
+          in: path
+          description: 'The unique ID of the book'
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookPayload'
+      responses:
+        '204':
+          description: 'Author updated successfully'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/JWTNotFound'
+        '404':
+          $ref: '#/components/responses/ObjectNotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+    delete:
+      tags:
+        - Books
+      summary: 'Delete a book by ID'
+      description: 'Delete a book by its unique ID'
+      operationId: v1DeleteBookById
+      parameters:
+        -
+          name: bookId
+          in: path
+          description: 'The unique ID of the book'
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: 'Author deleted successfully'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/JWTNotFound'
+        '404':
+          $ref: '#/components/responses/ObjectNotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  '/books/{bookId}/available':
+    get:
+      tags:
+        - Books
+      summary: 'Check if a book is available'
+      description: 'Check if a book is available for sale by its unique ID'
+      operationId: v1CheckBookAvailability
+      parameters:
+        -
+          name: bookId
+          in: path
+          description: 'The unique ID of the book'
+          required: true
+          schema:
+            type: string
+            format: uuid
+        -
+          name: sale
+          in: query
+          description: 'Check availability for saleable books'
+          schema:
+            type: boolean
+      responses:
+        '200':
+          description: 'Book availability checked successfully'
+          content:
+            application/json:
+              schema:
+                properties:
+                  data: { properties: { available: { type: boolean, example: true } }, type: object }
+                type: object
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/JWTNotFound'
+        '404':
+          $ref: '#/components/responses/ObjectNotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /borrows:
+    get:
+      tags:
+        - Borrows
+      summary: 'Get all borrows'
+      description: 'Get all borrows with pagination and filters'
+      operationId: v1ListBorrows
+      parameters:
+        -
+          name: customerId
+          in: query
+          description: 'Filter by customer id'
+          schema:
+            type: string
+            format: uuid
+        -
+          name: customer
+          in: query
+          description: 'Filter by customer name'
+          schema:
+            type: string
+            maxLength: 255
+            minLength: 3
+        -
+          name: customerNumber
+          in: query
+          description: 'Filter by customer number'
+          schema:
+            type: string
+            maxLength: 255
+            minLength: 3
+        -
+          name: number
+          in: query
+          description: 'Filter by borrow number'
+          schema:
+            type: string
+            maxLength: 255
+            minLength: 3
+        -
+          name: fromBorrowDate
+          in: query
+          description: 'Filter by borrow date (Greater than or equal)'
+          schema:
+            oneOf:
+              -
+                type: string
+                format: date
+              -
+                type: string
+                format: date-time
+              -
+                type: string
+                format: date
+              -
+                type: string
+                format: date-time
+          examples:
+            ShortDate:
+              summary: 'Short date string format'
+              value: '2025-01-01'
+            DateTime:
+              summary: 'Date string format'
+              value: '2025-01-01T00:00:00+01:00'
+        -
+          name: toBorrowDate
+          in: query
+          description: 'Filter by borrow date (Less than or equal)'
+          schema:
+            oneOf:
+              -
+                type: string
+                format: date
+              -
+                type: string
+                format: date-time
+              -
+                type: string
+                format: date
+              -
+                type: string
+                format: date-time
+          examples:
+            ShortDate:
+              summary: 'Short date string format'
+              value: '2025-01-01'
+            DateTime:
+              summary: 'Date string format'
+              value: '2025-01-01T00:00:00+01:00'
+        -
+          name: fromDueDate
+          in: query
+          description: 'Filter by due date (Greater than or equal)'
+          schema:
+            oneOf:
+              -
+                type: string
+                format: date
+              -
+                type: string
+                format: date-time
+              -
+                type: string
+                format: date
+              -
+                type: string
+                format: date-time
+          examples:
+            ShortDate:
+              summary: 'Short date string format'
+              value: '2025-01-01'
+            DateTime:
+              summary: 'Date string format'
+              value: '2025-01-01T00:00:00+01:00'
+        -
+          name: toDueDate
+          in: query
+          description: 'Filter by due date (Less than or equal)'
+          schema:
+            oneOf:
+              -
+                type: string
+                format: date
+              -
+                type: string
+                format: date-time
+              -
+                type: string
+                format: date
+              -
+                type: string
+                format: date-time
+          examples:
+            ShortDate:
+              summary: 'Short date string format'
+              value: '2025-01-01'
+            DateTime:
+              summary: 'Date string format'
+              value: '2025-01-01T00:00:00+01:00'
+        -
+          name: returned
+          in: query
+          description: 'Filter by returned status'
+          schema:
+            type: boolean
+        -
+          name: penalty
+          in: query
+          description: 'Filter by penalty status'
+          schema:
+            type: boolean
+        -
+          name: createdBy
+          in: query
+          description: 'Filter by created user'
+          schema:
+            type: string
+            maxLength: 255
+            minLength: 3
+        -
+          name: fromCreatedAt
+          in: query
+          description: 'Filter by created date (Greater than or equal)'
+          schema:
+            oneOf:
+              -
+                type: string
+                format: date
+              -
+                type: string
+                format: date-time
+              -
+                type: string
+                format: date
+              -
+                type: string
+                format: date-time
+          examples:
+            ShortDate:
+              summary: 'Short date string format'
+              value: '2025-01-01'
+            DateTime:
+              summary: 'Date string format'
+              value: '2025-01-01T00:00:00+01:00'
+        -
+          name: toCreatedAt
+          in: query
+          description: 'Filter by created date (Less than or equal)'
+          schema:
+            oneOf:
+              -
+                type: string
+                format: date
+              -
+                type: string
+                format: date-time
+              -
+                type: string
+                format: date
+              -
+                type: string
+                format: date-time
+          examples:
+            ShortDate:
+              summary: 'Short date string format'
+              value: '2025-01-01'
+            DateTime:
+              summary: 'Date string format'
+              value: '2025-01-01T00:00:00+01:00'
+        -
+          name: page
+          in: query
+          description: 'Set page'
+          schema:
+            type: integer
+            default: 1
+            minimum: 1
+        -
+          name: limit
+          in: query
+          description: 'Limit rows per page'
+          schema:
+            type: integer
+            default: 10
+            maximum: 100
+            minimum: 5
+        -
+          name: sort
+          in: query
+          description: 'Sort list by fields'
+          schema:
+            type: string
+          examples:
+            SortDesc:
+              summary: 'Sort desc'
+              value: '-createdAt'
+            Multiple:
+              summary: Multiple
+              value: '-createdAt,+name'
+      responses:
+        '200':
+          description: 'List of Authors'
+          content:
+            application/json:
+              schema:
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/BorrowList' } }
+                  pagination: { $ref: '#/components/schemas/PaginationView' }
+                type: object
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/JWTNotFound'
+        '404':
+          $ref: '#/components/responses/ObjectNotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+    post:
+      tags:
+        - Borrows
+      summary: 'Create a new borrow'
+      description: 'Create a new borrow with customer and book details'
+      operationId: v1CreateBorrows
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BorrowPayload'
+      responses:
+        '201':
+          description: 'Borrow created successfully'
+          content:
+            application/json:
+              schema:
+                properties:
+                  data: { $ref: '#/components/schemas/Borrow' }
+                type: object
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/JWTNotFound'
+        '404':
+          $ref: '#/components/responses/ObjectNotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  '/borrows/{borrowId}':
+    get:
+      tags:
+        - Borrows
+      summary: 'Get borrow by id'
+      description: 'Get borrow details by id'
+      operationId: v1ReadBorrow
+      parameters:
+        -
+          name: borrowId
+          in: path
+          description: 'Borrow id'
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: 'Borrow details'
+          content:
+            application/json:
+              schema:
+                properties:
+                  data: { $ref: '#/components/schemas/Borrow' }
+                type: object
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/JWTNotFound'
+        '404':
+          $ref: '#/components/responses/ObjectNotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+    patch:
+      tags:
+        - Borrows
+      summary: 'Check in a borrow'
+      description: 'Check in a borrow by id and update return details'
+      operationId: v1CheckInBorrow
+      parameters:
+        -
+          name: borrowId
+          in: path
+          description: 'Borrow id'
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BorrowCheckinPayload'
+      responses:
+        '204':
+          description: 'Borrow checked in successfully'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/JWTNotFound'
+        '404':
+          $ref: '#/components/responses/ObjectNotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /borrows/manual-penalty:
+    post:
+      tags:
+        - Borrows
+      summary: 'Manual penalty'
+      description: 'Execute manual penalty'
+      operationId: v1ManualPenaltyBorrow
+      responses:
+        '202':
+          description: 'Manual penalty accepted successfully'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/JWTNotFound'
+        '404':
+          $ref: '#/components/responses/ObjectNotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /customers:
+    get:
+      tags:
+        - Customers
+      summary: 'Get all customers'
+      description: 'Get a list of customers with optional filters, pagination, and sorting.'
+      operationId: v1ListCustomers
+      parameters:
+        -
+          name: name
+          in: query
+          description: 'Filter by name'
+          schema:
+            type: string
+            maxLength: 255
+            minLength: 3
+        -
+          name: surname
+          in: query
+          description: 'Filter by name'
+          schema:
+            type: string
+            maxLength: 255
+            minLength: 3
+        -
+          name: number
+          in: query
+          description: 'Filter by number'
+          schema:
+            type: string
+            maxLength: 255
+            minLength: 3
+        -
+          name: active
+          in: query
+          description: 'Filter by active'
+          schema:
+            type: boolean
+        -
+          name: city
+          in: query
+          description: 'Filter by city'
+          schema:
+            type: string
+            maxLength: 255
+            minLength: 3
+        -
+          name: vatNumber
+          in: query
+          description: 'Filter by city'
+          schema:
+            type: string
+            maxLength: 255
+            minLength: 3
+        -
+          name: createdBy
+          in: query
+          description: 'Filter by created user'
+          schema:
+            type: string
+            maxLength: 255
+            minLength: 3
+        -
+          name: fromCreatedAt
+          in: query
+          description: 'Filter by created date (Greater than or equal)'
+          schema:
+            oneOf:
+              -
+                type: string
+                format: date
+              -
+                type: string
+                format: date-time
+              -
+                type: string
+                format: date
+              -
+                type: string
+                format: date-time
+          examples:
+            ShortDate:
+              summary: 'Short date string format'
+              value: '2025-01-01'
+            DateTime:
+              summary: 'Date string format'
+              value: '2025-01-01T00:00:00+01:00'
+        -
+          name: toCreatedAt
+          in: query
+          description: 'Filter by created date (Less than or equal)'
+          schema:
+            oneOf:
+              -
+                type: string
+                format: date
+              -
+                type: string
+                format: date-time
+              -
+                type: string
+                format: date
+              -
+                type: string
+                format: date-time
+          examples:
+            ShortDate:
+              summary: 'Short date string format'
+              value: '2025-01-01'
+            DateTime:
+              summary: 'Date string format'
+              value: '2025-01-01T00:00:00+01:00'
+        -
+          name: page
+          in: query
+          description: 'Set page'
+          schema:
+            type: integer
+            default: 1
+            minimum: 1
+        -
+          name: limit
+          in: query
+          description: 'Limit rows per page'
+          schema:
+            type: integer
+            default: 10
+            maximum: 100
+            minimum: 5
+        -
+          name: sort
+          in: query
+          description: 'Sort list by fields'
+          schema:
+            type: string
+          examples:
+            SortDesc:
+              summary: 'Sort desc'
+              value: '-createdAt'
+            Multiple:
+              summary: Multiple
+              value: '-createdAt,+name'
+      responses:
+        '200':
+          description: 'List of Authors'
+          content:
+            application/json:
+              schema:
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/Customer' } }
+                  pagination: { $ref: '#/components/schemas/PaginationView' }
+                type: object
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/JWTNotFound'
+        '404':
+          $ref: '#/components/responses/ObjectNotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+    post:
+      tags:
+        - Customers
+      summary: 'Create a new customer'
+      description: 'Create a new customer with the provided information.'
+      operationId: v1CreateCustomer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomerPayload'
+      responses:
+        '201':
+          description: 'Customer created successfully'
+          content:
+            application/json:
+              schema:
+                properties:
+                  data: { $ref: '#/components/schemas/Customer' }
+                type: object
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/JWTNotFound'
+        '404':
+          $ref: '#/components/responses/ObjectNotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  '/customers/{customerId}':
+    get:
+      tags:
+        - Customers
+      summary: 'Get a customer by ID'
+      description: 'Retrieve a customer by their unique ID.'
+      operationId: v1GetCustomerById
+      parameters:
+        -
+          name: customerId
+          in: path
+          description: 'The unique identifier of the customer'
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: 'Customer retrieved successfully'
+          content:
+            application/json:
+              schema:
+                properties:
+                  data: { $ref: '#/components/schemas/Customer' }
+                type: object
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/JWTNotFound'
+        '404':
+          $ref: '#/components/responses/ObjectNotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+    put:
+      tags:
+        - Customers
+      summary: 'Update a customer by ID'
+      description: 'Update an existing customer with the provided information.'
+      operationId: v1UpdateCustomerById
+      parameters:
+        -
+          name: customerId
+          in: path
+          description: 'The unique identifier of the customer'
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomerUpdatePayload'
+      responses:
+        '204':
+          description: 'Author updated successfully'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/JWTNotFound'
+        '404':
+          $ref: '#/components/responses/ObjectNotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+    delete:
+      tags:
+        - Customers
+      summary: 'Delete a customer by ID'
+      description: 'Delete an existing customer by their unique ID.'
+      operationId: v1DeleteCustomerById
+      parameters:
+        -
+          name: customerId
+          in: path
+          description: 'The unique identifier of the customer'
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: 'Author deleted successfully'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/JWTNotFound'
+        '404':
+          $ref: '#/components/responses/ObjectNotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /editorials:
+    get:
+      tags:
+        - Editorials
+      summary: 'Get all editorials'
+      description: 'Get a list of editorials with optional filters and pagination.'
+      operationId: v1ListEditorials
+      parameters:
+        -
+          name: name
+          in: query
+          description: 'Filter by name'
+          schema:
+            type: string
+            maxLength: 255
+            minLength: 3
+        -
+          name: comercialName
+          in: query
+          description: 'Filter by comercial name'
+          schema:
+            type: string
+            maxLength: 255
+            minLength: 3
+        -
+          name: website
+          in: query
+          description: 'Filter by website'
+          schema:
+            type: string
+            maxLength: 255
+            minLength: 3
+        -
+          name: createdBy
+          in: query
+          description: 'Filter by created user'
+          schema:
+            type: string
+            maxLength: 255
+            minLength: 3
+        -
+          name: fromCreatedAt
+          in: query
+          description: 'Filter by created date (Greater than or equal)'
+          schema:
+            oneOf:
+              -
+                type: string
+                format: date
+              -
+                type: string
+                format: date-time
+              -
+                type: string
+                format: date
+              -
+                type: string
+                format: date-time
+          examples:
+            ShortDate:
+              summary: 'Short date string format'
+              value: '2025-01-01'
+            DateTime:
+              summary: 'Date string format'
+              value: '2025-01-01T00:00:00+01:00'
+        -
+          name: toCreatedAt
+          in: query
+          description: 'Filter by created date (Less than or equal)'
+          schema:
+            oneOf:
+              -
+                type: string
+                format: date
+              -
+                type: string
+                format: date-time
+              -
+                type: string
+                format: date
+              -
+                type: string
+                format: date-time
+          examples:
+            ShortDate:
+              summary: 'Short date string format'
+              value: '2025-01-01'
+            DateTime:
+              summary: 'Date string format'
+              value: '2025-01-01T00:00:00+01:00'
+        -
+          name: page
+          in: query
+          description: 'Set page'
+          schema:
+            type: integer
+            default: 1
+            minimum: 1
+        -
+          name: limit
+          in: query
+          description: 'Limit rows per page'
+          schema:
+            type: integer
+            default: 10
+            maximum: 100
+            minimum: 5
+        -
+          name: sort
+          in: query
+          description: 'Sort list by fields'
+          schema:
+            type: string
+          examples:
+            SortDesc:
+              summary: 'Sort desc'
+              value: '-createdAt'
+            Multiple:
+              summary: Multiple
+              value: '-createdAt,+name'
+      responses:
+        '200':
+          description: 'List of Authors'
+          content:
+            application/json:
+              schema:
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/Editorial' } }
+                  pagination: { $ref: '#/components/schemas/PaginationView' }
+                type: object
+        '401':
+          $ref: '#/components/responses/JWTNotFound'
+        '404':
+          $ref: '#/components/responses/ObjectNotFound'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+    post:
+      tags:
+        - Editorials
+      summary: 'Create a new editorial'
+      description: 'Create a new editorial with the provided information.'
+      operationId: v1CreateEditorial
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EditorialPayload'
+      responses:
+        '201':
+          description: 'Editorial created successfully'
+          content:
+            application/json:
+              schema:
+                properties:
+                  data: { $ref: '#/components/schemas/Editorial' }
+                type: object
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/JWTNotFound'
+        '404':
+          $ref: '#/components/responses/ObjectNotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  '/editorials/{editorialId}':
+    get:
+      tags:
+        - Editorials
+      summary: 'Get an editorial by ID'
+      description: 'Retrieve a specific editorial by its unique ID.'
+      operationId: v1GetEditorialById
+      parameters:
+        -
+          name: editorialId
+          in: path
+          description: 'The unique identifier of the editorial'
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: 'Editorial retrieved successfully'
+          content:
+            application/json:
+              schema:
+                properties:
+                  data: { $ref: '#/components/schemas/Editorial' }
+                type: object
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/JWTNotFound'
+        '404':
+          $ref: '#/components/responses/ObjectNotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+    put:
+      tags:
+        - Editorials
+      summary: 'Update an editorial by ID'
+      description: 'Update the details of a specific editorial by its unique ID.'
+      operationId: v1UpdateEditorialById
+      parameters:
+        -
+          name: editorialId
+          in: path
+          description: 'The unique identifier of the editorial'
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EditorialPayload'
+      responses:
+        '204':
+          description: 'Author updated successfully'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/JWTNotFound'
+        '404':
+          $ref: '#/components/responses/ObjectNotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+    delete:
+      tags:
+        - Editorials
+      summary: 'Delete an editorial by ID'
+      description: 'Delete a specific editorial by its unique ID.'
+      operationId: v1DeleteEditorialById
+      parameters:
+        -
+          name: editorialId
+          in: path
+          description: 'The unique identifier of the editorial'
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: 'Author deleted successfully'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/JWTNotFound'
+        '404':
+          $ref: '#/components/responses/ObjectNotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /providers:
+    get:
+      tags:
+        - Providers
+      summary: 'Provider API'
+      description: 'Get a list of providers with optional filters and pagination.'
+      operationId: v1ListProviders
+      parameters:
+        -
+          name: name
+          in: query
+          description: 'Filter by name'
+          schema:
+            type: string
+            maxLength: 255
+            minLength: 3
+        -
+          name: comercialName
+          in: query
+          description: 'Filter by comercial name'
+          schema:
+            type: string
+            maxLength: 255
+            minLength: 3
+        -
+          name: vatNumber
+          in: query
+          description: 'Filter by comercial name'
+          schema:
+            type: string
+            maxLength: 255
+            minLength: 3
+        -
+          name: website
+          in: query
+          description: 'Filter by comercial name'
+          schema:
+            type: string
+            maxLength: 255
+            minLength: 3
+        -
+          name: createdBy
+          in: query
+          description: 'Filter by created user'
+          schema:
+            type: string
+            maxLength: 255
+            minLength: 3
+        -
+          name: fromCreatedAt
+          in: query
+          description: 'Filter by created date (Greater than or equal)'
+          schema:
+            oneOf:
+              -
+                type: string
+                format: date
+              -
+                type: string
+                format: date-time
+              -
+                type: string
+                format: date
+              -
+                type: string
+                format: date-time
+          examples:
+            ShortDate:
+              summary: 'Short date string format'
+              value: '2025-01-01'
+            DateTime:
+              summary: 'Date string format'
+              value: '2025-01-01T00:00:00+01:00'
+        -
+          name: toCreatedAt
+          in: query
+          description: 'Filter by created date (Less than or equal)'
+          schema:
+            oneOf:
+              -
+                type: string
+                format: date
+              -
+                type: string
+                format: date-time
+              -
+                type: string
+                format: date
+              -
+                type: string
+                format: date-time
+          examples:
+            ShortDate:
+              summary: 'Short date string format'
+              value: '2025-01-01'
+            DateTime:
+              summary: 'Date string format'
+              value: '2025-01-01T00:00:00+01:00'
+        -
+          name: page
+          in: query
+          description: 'Set page'
+          schema:
+            type: integer
+            default: 1
+            minimum: 1
+        -
+          name: limit
+          in: query
+          description: 'Limit rows per page'
+          schema:
+            type: integer
+            default: 10
+            maximum: 100
+            minimum: 5
+        -
+          name: sort
+          in: query
+          description: 'Sort list by fields'
+          schema:
+            type: string
+          examples:
+            SortDesc:
+              summary: 'Sort desc'
+              value: '-createdAt'
+            Multiple:
+              summary: Multiple
+              value: '-createdAt,+name'
+      responses:
+        '200':
+          description: 'List of Authors'
+          content:
+            application/json:
+              schema:
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/Provider' } }
+                  pagination: { $ref: '#/components/schemas/PaginationView' }
+                type: object
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/JWTNotFound'
+        '404':
+          $ref: '#/components/responses/ObjectNotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+    post:
+      tags:
+        - Providers
+      summary: 'Create a new provider'
+      description: 'Create a new provider with the provided information.'
+      operationId: v1CreateProvider
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProviderPayload'
+      responses:
+        '201':
+          description: 'Provider created successfully'
+          content:
+            application/json:
+              schema:
+                properties:
+                  data: { $ref: '#/components/schemas/Provider' }
+                type: object
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/JWTNotFound'
+        '404':
+          $ref: '#/components/responses/ObjectNotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  '/providers/{providerId}':
+    get:
+      tags:
+        - Providers
+      summary: 'Get provider by ID'
+      description: 'Retrieve a provider by its unique ID.'
+      operationId: v1GetProviderById
+      parameters:
+        -
+          name: providerId
+          in: path
+          description: 'The unique identifier of the provider'
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: 'Provider retrieved successfully'
+          content:
+            application/json:
+              schema:
+                properties:
+                  data: { $ref: '#/components/schemas/Provider' }
+                type: object
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/JWTNotFound'
+        '404':
+          $ref: '#/components/responses/ObjectNotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+    put:
+      tags:
+        - Providers
+      summary: 'Update provider by ID'
+      description: 'Update an existing provider by its unique ID.'
+      operationId: v1UpdateProviderById
+      parameters:
+        -
+          name: providerId
+          in: path
+          description: 'The unique identifier of the provider'
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProviderPayload'
+      responses:
+        '204':
+          description: 'Author updated successfully'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/JWTNotFound'
+        '404':
+          $ref: '#/components/responses/ObjectNotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+    delete:
+      tags:
+        - Providers
+      summary: 'Delete provider by ID'
+      description: 'Delete an existing provider by its unique ID.'
+      operationId: v1DeleteProviderById
+      parameters:
+        -
+          name: providerId
+          in: path
+          description: 'The unique identifier of the provider'
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: 'Author deleted successfully'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/JWTNotFound'
+        '404':
+          $ref: '#/components/responses/ObjectNotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /purchases:
+    get:
+      tags:
+        - Purchases
+      summary: 'Get all purchases'
+      description: 'Get a list of all purchases with optional filters and pagination.'
+      operationId: v1ListPurchases
+      parameters:
+        -
+          name: provider
+          in: query
+          description: 'Filter by provider'
+          schema:
+            type: string
+            maxLength: 255
+            minLength: 3
+        -
+          name: fromPurchasedAt
+          in: query
+          description: 'Filter by purchased date (Greater than or equal)'
+          schema:
+            oneOf:
+              -
+                type: string
+                format: date
+              -
+                type: string
+                format: date-time
+              -
+                type: string
+                format: date
+              -
+                type: string
+                format: date-time
+          examples:
+            ShortDate:
+              summary: 'Short date string format'
+              value: '2025-01-01'
+            DateTime:
+              summary: 'Date string format'
+              value: '2025-01-01T00:00:00+01:00'
+        -
+          name: toPurchasedAt
+          in: query
+          description: 'Filter by purchased date (Less than or equal)'
+          schema:
+            oneOf:
+              -
+                type: string
+                format: date
+              -
+                type: string
+                format: date-time
+              -
+                type: string
+                format: date
+              -
+                type: string
+                format: date-time
+          examples:
+            ShortDate:
+              summary: 'Short date string format'
+              value: '2025-01-01'
+            DateTime:
+              summary: 'Date string format'
+              value: '2025-01-01T00:00:00+01:00'
+        -
+          name: invoiceNumber
+          in: query
+          description: 'Filter by provider'
+          schema:
+            type: string
+            maxLength: 255
+            minLength: 3
+        -
+          name: createdBy
+          in: query
+          description: 'Filter by created user'
+          schema:
+            type: string
+            maxLength: 255
+            minLength: 3
+        -
+          name: fromCreatedAt
+          in: query
+          description: 'Filter by created date (Greater than or equal)'
+          schema:
+            oneOf:
+              -
+                type: string
+                format: date
+              -
+                type: string
+                format: date-time
+              -
+                type: string
+                format: date
+              -
+                type: string
+                format: date-time
+          examples:
+            ShortDate:
+              summary: 'Short date string format'
+              value: '2025-01-01'
+            DateTime:
+              summary: 'Date string format'
+              value: '2025-01-01T00:00:00+01:00'
+        -
+          name: toCreatedAt
+          in: query
+          description: 'Filter by created date (Less than or equal)'
+          schema:
+            oneOf:
+              -
+                type: string
+                format: date
+              -
+                type: string
+                format: date-time
+              -
+                type: string
+                format: date
+              -
+                type: string
+                format: date-time
+          examples:
+            ShortDate:
+              summary: 'Short date string format'
+              value: '2025-01-01'
+            DateTime:
+              summary: 'Date string format'
+              value: '2025-01-01T00:00:00+01:00'
+        -
+          name: page
+          in: query
+          description: 'Set page'
+          schema:
+            type: integer
+            default: 1
+            minimum: 1
+        -
+          name: limit
+          in: query
+          description: 'Limit rows per page'
+          schema:
+            type: integer
+            default: 10
+            maximum: 100
+            minimum: 5
+        -
+          name: sort
+          in: query
+          description: 'Sort list by fields'
+          schema:
+            type: string
+          examples:
+            SortDesc:
+              summary: 'Sort desc'
+              value: '-createdAt'
+            Multiple:
+              summary: Multiple
+              value: '-createdAt,+name'
+      responses:
+        '200':
+          description: 'List of Authors'
+          content:
+            application/json:
+              schema:
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/PurchaseList' } }
+                  pagination: { $ref: '#/components/schemas/PaginationView' }
+                type: object
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/JWTNotFound'
+        '404':
+          $ref: '#/components/responses/ObjectNotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+    post:
+      tags:
+        - Purchases
+      summary: 'Create a new purchase'
+      description: 'Create a new purchase with the provided details.'
+      operationId: v1CreatePurchase
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PurchasePayload'
+      responses:
+        '201':
+          description: 'Author created successfully'
+          content:
+            application/json:
+              schema:
+                properties:
+                  data: { $ref: '#/components/schemas/PurchaseList' }
+                type: object
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/JWTNotFound'
+        '404':
+          $ref: '#/components/responses/ObjectNotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  '/purchases/{purchaseId}':
+    get:
+      tags:
+        - Purchases
+      summary: 'Get a purchase by ID'
+      description: 'Retrieve a purchase by its unique ID.'
+      operationId: v1GetPurchaseById
+      parameters:
+        -
+          name: purchaseId
+          in: path
+          description: 'The unique ID of the purchase'
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: 'Purchase details'
+          content:
+            application/json:
+              schema:
+                properties:
+                  data: { $ref: '#/components/schemas/Purchase' }
+                type: object
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/JWTNotFound'
+        '404':
+          $ref: '#/components/responses/ObjectNotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+    put:
+      tags:
+        - Purchases
+      summary: 'Update a purchase by ID'
+      description: 'Update the details of a purchase by its unique ID.'
+      operationId: v1UpdatePurchaseById
+      parameters:
+        -
+          name: purchaseId
+          in: path
+          description: 'The unique ID of the purchase'
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PurchasePayload'
+      responses:
+        '204':
+          description: 'Author updated successfully'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/JWTNotFound'
+        '404':
+          $ref: '#/components/responses/ObjectNotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+    delete:
+      tags:
+        - Purchases
+      summary: 'Delete a purchase by ID'
+      description: 'Delete a purchase by its unique ID.'
+      operationId: v1DeletePurchaseById
+      parameters:
+        -
+          name: purchaseId
+          in: path
+          description: 'The unique ID of the purchase'
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: 'Author deleted successfully'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/JWTNotFound'
+        '404':
+          $ref: '#/components/responses/ObjectNotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /sales:
+    get:
+      tags:
+        - Sale
+      summary: 'Get all sales'
+      description: 'Get a list of sales with optional filters and pagination'
+      operationId: v1ListSales
+      parameters:
+        -
+          name: customer
+          in: query
+          description: 'Filter by customer name'
+          schema:
+            type: string
+            maxLength: 255
+            minLength: 3
+        -
+          name: fromDate
+          in: query
+          description: 'Filter by date (Greater than or equal)'
+          schema:
+            oneOf:
+              -
+                type: string
+                format: date
+              -
+                type: string
+                format: date-time
+              -
+                type: string
+                format: date
+              -
+                type: string
+                format: date-time
+          examples:
+            ShortDate:
+              summary: 'Short date string format'
+              value: '2025-01-01'
+            DateTime:
+              summary: 'Date string format'
+              value: '2025-01-01T00:00:00+01:00'
+        -
+          name: toDate
+          in: query
+          description: 'Filter by date (Less than or equal)'
+          schema:
+            oneOf:
+              -
+                type: string
+                format: date
+              -
+                type: string
+                format: date-time
+              -
+                type: string
+                format: date
+              -
+                type: string
+                format: date-time
+          examples:
+            ShortDate:
+              summary: 'Short date string format'
+              value: '2025-01-01'
+            DateTime:
+              summary: 'Date string format'
+              value: '2025-01-01T00:00:00+01:00'
+        -
+          name: number
+          in: query
+          description: 'Filter by number'
+          schema:
+            type: string
+            maxLength: 255
+            minLength: 3
+        -
+          name: createdBy
+          in: query
+          description: 'Filter by created user'
+          schema:
+            type: string
+            maxLength: 255
+            minLength: 3
+        -
+          name: fromCreatedAt
+          in: query
+          description: 'Filter by created date (Greater than or equal)'
+          schema:
+            oneOf:
+              -
+                type: string
+                format: date
+              -
+                type: string
+                format: date-time
+              -
+                type: string
+                format: date
+              -
+                type: string
+                format: date-time
+          examples:
+            ShortDate:
+              summary: 'Short date string format'
+              value: '2025-01-01'
+            DateTime:
+              summary: 'Date string format'
+              value: '2025-01-01T00:00:00+01:00'
+        -
+          name: toCreatedAt
+          in: query
+          description: 'Filter by created date (Less than or equal)'
+          schema:
+            oneOf:
+              -
+                type: string
+                format: date
+              -
+                type: string
+                format: date-time
+              -
+                type: string
+                format: date
+              -
+                type: string
+                format: date-time
+          examples:
+            ShortDate:
+              summary: 'Short date string format'
+              value: '2025-01-01'
+            DateTime:
+              summary: 'Date string format'
+              value: '2025-01-01T00:00:00+01:00'
+        -
+          name: page
+          in: query
+          description: 'Set page'
+          schema:
+            type: integer
+            default: 1
+            minimum: 1
+        -
+          name: limit
+          in: query
+          description: 'Limit rows per page'
+          schema:
+            type: integer
+            default: 10
+            maximum: 100
+            minimum: 5
+        -
+          name: sort
+          in: query
+          description: 'Sort list by fields'
+          schema:
+            type: string
+          examples:
+            SortDesc:
+              summary: 'Sort desc'
+              value: '-createdAt'
+            Multiple:
+              summary: Multiple
+              value: '-createdAt,+name'
+      responses:
+        '200':
+          description: 'List of Authors'
+          content:
+            application/json:
+              schema:
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/SaleList' } }
+                  pagination: { $ref: '#/components/schemas/PaginationView' }
+                type: object
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/JWTNotFound'
+        '404':
+          $ref: '#/components/responses/ObjectNotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+    post:
+      tags:
+        - Sale
+      summary: 'Create a new sale'
+      description: 'Create a new sale with the provided data'
+      operationId: v1CreateSale
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SalePayload'
+      responses:
+        '201':
+          description: 'Sale created successfully'
+          content:
+            application/json:
+              schema:
+                properties:
+                  data: { $ref: '#/components/schemas/SaleList' }
+                type: object
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/JWTNotFound'
+        '404':
+          $ref: '#/components/responses/ObjectNotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  '/sales/{saleId}':
+    get:
+      tags:
+        - Sale
+      summary: 'Get a sale by ID'
+      description: 'Retrieve a sale by its unique ID'
+      operationId: v1GetSaleById
+      parameters:
+        -
+          name: saleId
+          in: path
+          description: 'The unique ID of the sale'
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: 'Sale retrieved successfully'
+          content:
+            application/json:
+              schema:
+                properties:
+                  data: { $ref: '#/components/schemas/Sale' }
+                type: object
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/JWTNotFound'
+        '404':
+          $ref: '#/components/responses/ObjectNotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  '/sequences/{type}/simulate':
+    get:
+      tags:
+        - Sequences
+      summary: 'Simulate a sequence'
+      description: 'Simulate a sequence based on the provided type.'
+      parameters:
+        -
+          name: type
+          in: path
+          description: 'The type of sequence to simulate.'
+          required: true
+          schema:
+            type: string
+            enum:
+              - membership
+              - sale
+              - borrow
+      responses:
+        '200':
+          description: 'Simulation successful'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SequenceSimulate'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/JWTNotFound'
+        '404':
+          $ref: '#/components/responses/ObjectNotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+components:
+  schemas:
+    Author:
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: 123e4567-e89b-12d3-a456-426614174000
+        name:
+          type: string
+          example: 'John Doe'
+        realName:
+          type: string
+          example: 'Jonathan Doe'
+        genres:
+          type: string
+          example: 'Terror, fantasía, ciencia ficción'
+        biography:
+          type: string
+          example: 'Born in 1970, John Doe is a renowned author known for his thrilling novels...'
+        nationality:
+          type: string
+          example: American
+        birthDate:
+          type: string
+          format: date
+          example: 0
+        deathDate:
+          type: string
+          format: date
+          example: 1609372800
+        photoUrl:
+          type: string
+          example: 'https://example.com/photos/john_doe.jpg'
+        website:
+          type: string
+          example: 'https://johndoe.com'
+        createdBy:
+          type: string
+          example: admin
+        createdAt:
+          type: string
+          format: date-time
+          example: 1685620800
+        updatedBy:
+          type: string
+          example: admin
+        updatedAt:
+          type: string
+          format: date-time
+          example: 1685620800
+      type: object
+    AuthorPayload:
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          example: 'John Doe'
+        realName:
+          type: string
+          example: 'Jonathan Doe'
+        genres:
+          type: string
+          example: 'Terror, fantasía, ciencia ficción'
+        biography:
+          type: string
+          example: 'Born in 1970, John Doe is a renowned author known for his thrilling novels...'
+        nationality:
+          type: string
+          example: American
+        birthDate:
+          type: string
+          format: date
+          example: 0
+        deathDate:
+          type: string
+          format: date
+          example: 1609372800
+        photoUrl:
+          type: string
+          example: 'https://example.com/photos/john_doe.jpg'
+        website:
+          type: string
+          example: 'https://johndoe.com'
+      type: object
+    PaginationView:
+      properties:
+        total:
+          type: integer
+          example: 2
+        rowsPerPage:
+          type: integer
+          example: 10
+        page:
+          type: integer
+          example: 1
+        totalPages:
+          type: integer
+          example: 5
+      type: object
+    Book:
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: 123e4567-e89b-12d3-a456-426614174000
+        title:
+          type: string
+          example: 'The Great Gatsby'
+        description:
+          type: string
+          example: 'A novel written by F. Scott Fitzgerald'
+        author:
+          properties:
+            id:
+              type: string
+              format: uuid
+              example: 123e4567-e89b-12d3-a456-426614174000
+            name:
+              type: string
+              example: 'F. Scott Fitzgerald'
+          type: object
+        editorial:
+          properties:
+            id:
+              type: string
+              format: uuid
+              example: 123e4567-e89b-12d3-a456-426614174000
+            name:
+              type: string
+              example: Scribner
+          type: object
+        detail:
+          $ref: '#/components/schemas/BookDetail'
+        sale:
+          $ref: '#/components/schemas/BookSale'
+        stock:
+          type: integer
+          example: 50
+        createdBy:
+          type: string
+          example: admin
+        createdAt:
+          type: string
+          format: date-time
+          example: 1685620800
+        updatedBy:
+          type: string
+          example: admin
+        updatedAt:
+          type: string
+          format: date-time
+          example: 1685620800
+      type: object
+    BookPayload:
+      properties:
+        title:
+          type: string
+          example: 'The Great Gatsby'
+        description:
+          type: string
+          example: 'A novel written by F. Scott Fitzgerald'
+        authorId:
+          type: string
+          format: uuid
+          example: 123e4567-e89b-12d3-a456-426614174000
+        editorialId:
+          type: string
+          format: uuid
+          example: 123e4567-e89b-12d3-a456-426614174000
+        detail:
+          $ref: '#/components/schemas/BookDetail'
+        sale:
+          $ref: '#/components/schemas/BookSale'
+      type: object
+    BookDetail:
+      properties:
+        edition:
+          type: string
+          example: '001'
+        isbn:
+          type: string
+          example: 978-3161484100
+        language:
+          type: string
+          example: Spanish
+        publicationAt:
+          type: string
+          format: date
+          example: 1685577600
+        pages:
+          type: integer
+          example: 180
+      type: object
+    BookSale:
+      properties:
+        saleable:
+          type: boolean
+          example: true
+        price:
+          type: number
+          format: float
+          example: 19.99
+        discount:
+          type: number
+          format: float
+          example: 0.15
+      type: object
+    Borrow:
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: 123e4567-e89b-12d3-a456-426614174000
+        customer:
+          $ref: '#/components/schemas/BorrowCustomer'
+        number:
+          type: string
+          example: P-12345
+        borrowDate:
+          type: string
+          format: date
+          example: 1685577600
+        totalBooks:
+          type: integer
+          example: 3
+        dueDate:
+          type: string
+          format: date
+          example: 1686787200
+        totalReturnedBooks:
+          type: integer
+          example: 1
+        returned:
+          type: boolean
+          example: false
+        returnDate:
+          type: string
+          format: date
+          example: 1686355200
+        penalty:
+          type: boolean
+          example: true
+        penaltyAmount:
+          type: number
+          format: float
+          example: 10
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/BorrowLine'
+        createdBy:
+          type: string
+          example: admin
+        createdAt:
+          type: string
+          format: date-time
+          example: 1685620800
+        updatedBy:
+          type: string
+          example: admin
+        updatedAt:
+          type: string
+          format: date-time
+          example: 1685620800
+      type: object
+    BorrowList:
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: 123e4567-e89b-12d3-a456-426614174000
+        customer:
+          $ref: '#/components/schemas/BorrowCustomer'
+        number:
+          type: string
+          example: P-12345
+        borrowDate:
+          type: string
+          format: date
+          example: 1685577600
+        totalBooks:
+          type: integer
+          example: 3
+        dueDate:
+          type: string
+          format: date
+          example: 1686787200
+        totalReturnedBooks:
+          type: integer
+          example: 1
+        returned:
+          type: boolean
+          example: false
+        returnDate:
+          type: string
+          format: date
+          example: 1686355200
+        penalty:
+          type: boolean
+          example: true
+        penaltyAmount:
+          type: number
+          format: float
+          example: 10
+        createdBy:
+          type: string
+          example: admin
+        createdAt:
+          type: string
+          format: date-time
+          example: 1685620800
+        updatedBy:
+          type: string
+          example: admin
+        updatedAt:
+          type: string
+          format: date-time
+          example: 1685620800
+      type: object
+    BorrowCustomer:
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: 123e4567-e89b-12d3-a456-426614174000
+        name:
+          type: string
+          example: John
+        surname:
+          type: string
+          example: Doe
+        vatNumber:
+          type: string
+          example: 1234567890
+        number:
+          type: string
+          example: SN12546
+      type: object
+    BorrowLine:
+      properties:
+        lineId:
+          type: string
+          format: uuid
+          example: 123e4567-e89b-12d3-a456-426614174000
+        book:
+          properties:
+            id:
+              type: string
+              format: uuid
+              example: 123e4567-e89b-12d3-a456-426614174000
+            title:
+              type: string
+              example: 'The Great Gatsby'
+            isbn:
+              type: string
+              example: 978-3161484100
+          type: object
+        returned:
+          type: boolean
+          example: false
+        returnDate:
+          type: string
+          format: date
+          example: 1686355200
+        penalty:
+          type: boolean
+          example: true
+        penaltyAmount:
+          type: number
+          format: float
+          example: 10
+      type: object
+    BorrowPayload:
+      required:
+        - customerId
+        - lines
+      properties:
+        customerId:
+          type: string
+          format: uuid
+          example: 123e4567-e89b-12d3-a456-426614174000
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/BorrowLinePayload'
+      type: object
+    BorrowLinePayload:
+      required:
+        - bookId
+      properties:
+        bookId:
+          type: string
+          format: uuid
+          example: 123e4567-e89b-12d3-a456-426614174000
+      type: object
+    BorrowCheckinPayload:
+      required:
+        - lines
+      properties:
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/BorrowCheckinLinePayload'
+      type: object
+    BorrowCheckinLinePayload:
+      required:
+        - lineId
+        - bookId
+        - returned
+      properties:
+        lineId:
+          type: string
+          format: uuid
+          example: 123e4567-e89b-12d3-a456-426614174000
+        bookId:
+          type: string
+          format: uuid
+          example: 123e4567-e89b-12d3-a456-426614174000
+        returned:
+          type: boolean
+          example: true
+      type: object
+    Customer:
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: 123e4567-e89b-12d3-a456-426614174000
+        name:
+          type: string
+          example: John
+        surname:
+          type: string
+          example: Doe
+        membership:
+          $ref: '#/components/schemas/CustomerMembership'
+        contact:
+          $ref: '#/components/schemas/ContactInfo'
+        address:
+          $ref: '#/components/schemas/Address'
+        vatNumber:
+          type: string
+          example: 34567890A
+        createdBy:
+          type: string
+          example: admin
+        createdAt:
+          type: string
+          format: date-time
+          example: 1685620800
+        updatedBy:
+          type: string
+          example: admin
+        updatedAt:
+          type: string
+          format: date-time
+          example: 1685620800
+      type: object
+    CustomerMembership:
+      properties:
+        number:
+          type: string
+          example: SN12345
+        active:
+          type: boolean
+          example: true
+        endedAt:
+          type: string
+          format: date-time
+          example: 1735689599
+      type: object
+    CustomerPayload:
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          example: John
+        surname:
+          type: string
+          example: Doe
+        contact:
+          $ref: '#/components/schemas/ContactInfo'
+        address:
+          $ref: '#/components/schemas/Address'
+        vatNumber:
+          type: string
+          example: 34567890A
+      type: object
+    CustomerUpdatePayload:
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          example: John
+        surname:
+          type: string
+          example: Doe
+        membership:
+          properties:
+            active:
+              type: boolean
+              example: true
+          type: object
+        contact:
+          $ref: '#/components/schemas/ContactInfo'
+        address:
+          $ref: '#/components/schemas/Address'
+        vatNumber:
+          type: string
+          example: 34567890A
+      type: object
+    ContactInfo:
+      properties:
+        email:
+          type: string
+          format: email
+          example: johndoe@gmail.com
+        phone1:
+          type: string
+          example: 34986543210
+        phone2:
+          type: string
+          example: 34986543210
+      type: object
+    Address:
+      properties:
+        street:
+          type: string
+          example: 'Main Street'
+        postalCode:
+          type: string
+          example: 12345
+        city:
+          type: string
+          example: Anytown
+        province:
+          type: string
+          example: California
+        country:
+          type: string
+          example: USA
+      type: object
+    Editorial:
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: 123e4567-e89b-12d3-a456-426614174000
+        name:
+          type: string
+          example: Anaya
+        comercialName:
+          type: string
+          example: 'Grupo Anaya, S.A.U.'
+        contact:
+          $ref: '#/components/schemas/ContactEnterprise'
+        address:
+          $ref: '#/components/schemas/Address'
+        createdBy:
+          type: string
+          example: admin
+        createdAt:
+          type: string
+          format: date-time
+          example: 1685620800
+        updatedBy:
+          type: string
+          example: admin
+        updatedAt:
+          type: string
+          format: date-time
+          example: 1685620800
+      type: object
+    EditorialPayload:
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          example: Anaya
+        comercialName:
+          type: string
+          example: 'Grupo Anaya, S.A.U.'
+        contact:
+          $ref: '#/components/schemas/ContactEnterprise'
+        address:
+          $ref: '#/components/schemas/Address'
+      type: object
+    ContactEnterprise:
+      properties:
+        email:
+          type: string
+          format: email
+          example: info@anaya.com
+        web:
+          type: string
+          format: email
+          example: anaya.com
+        phone1:
+          type: string
+          example: 34986543210
+        phone2:
+          type: string
+          example: 34986543210
+      type: object
+    Provider:
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: 123e4567-e89b-12d3-a456-426614174000
+        name:
+          type: string
+          example: Amazon
+        comercialName:
+          type: string
+          example: 'Amazon Inc.'
+        vatNumber:
+          type: string
+          example: B3456789012
+        contact:
+          $ref: '#/components/schemas/ContactEnterprise'
+        address:
+          $ref: '#/components/schemas/Address'
+        createdBy:
+          type: string
+          example: admin
+        createdAt:
+          type: string
+          format: date-time
+          example: 1685620800
+        updatedBy:
+          type: string
+          example: admin
+        updatedAt:
+          type: string
+          format: date-time
+          example: 1685620800
+      type: object
+    ProviderPayload:
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          example: Amazon
+        comercialName:
+          type: string
+          example: 'Amazon Inc.'
+        vatNumber:
+          type: string
+          example: B3456789012
+        contact:
+          $ref: '#/components/schemas/ContactEnterprise'
+        address:
+          $ref: '#/components/schemas/Address'
+      type: object
+    Purchase:
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: 123e4567-e89b-12d3-a456-426614174000
+        provider:
+          properties:
+            id:
+              type: string
+              format: uuid
+              example: 123e4567-e89b-12d3-a456-426614174003
+            name:
+              type: string
+              example: 'Book Supplier Inc.'
+          type: object
+        purchaseAt:
+          type: string
+          format: date-time
+          example: 1685620800
+        invoice:
+          $ref: '#/components/schemas/PurchaseInvoice'
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/PurchaseLine'
+        createdBy:
+          type: string
+          example: admin
+        createdAt:
+          type: string
+          format: date-time
+          example: 1685620800
+        updatedBy:
+          type: string
+          example: admin
+        updatedAt:
+          type: string
+          format: date-time
+          example: 1685620800
+      type: object
+    PurchaseList:
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: 123e4567-e89b-12d3-a456-426614174000
+        provider:
+          properties:
+            id:
+              type: string
+              format: uuid
+              example: 123e4567-e89b-12d3-a456-426614174003
+            name:
+              type: string
+              example: 'Book Supplier Inc.'
+          type: object
+        purchaseAt:
+          type: string
+          format: date-time
+          example: 1685620800
+        invoice:
+          $ref: '#/components/schemas/PurchaseInvoice'
+        createdBy:
+          type: string
+          example: admin
+        createdAt:
+          type: string
+          format: date-time
+          example: 1685620800
+        updatedBy:
+          type: string
+          example: admin
+        updatedAt:
+          type: string
+          format: date-time
+          example: 1685620800
+      type: object
+    PurchasePayload:
+      required:
+        - providerId
+        - purchaseAt
+        - invoice
+        - lines
+      properties:
+        providerId:
+          type: string
+          format: uuid
+          example: 123e4567-e89b-12d3-a456-426614174003
+        purchaseAt:
+          type: string
+          format: date-time
+          example: 1685620800
+        invoice:
+          $ref: '#/components/schemas/PurchaseInvoice'
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/PurchaseLinePayload'
+      type: object
+    PurchaseInvoice:
+      properties:
+        number:
+          type: string
+          example: INV-2023-0001
+        amount:
+          type: number
+          format: float
+          example: 199.99
+        taxes:
+          type: number
+          format: float
+          example: 19.99
+        total:
+          type: number
+          format: float
+          example: 219.98
+      type: object
+    PurchaseLine:
+      properties:
+        lineId:
+          type: string
+          format: uuid
+          example: 123e4567-e89b-12d3-a456-426614174001
+        book:
+          properties:
+            id:
+              type: string
+              format: uuid
+              example: 123e4567-e89b-12d3-a456-426614174002
+            title:
+              type: string
+              example: 'The Great Gatsby'
+            isbn:
+              type: string
+              example: 978-3161484100
+          type: object
+        quantity:
+          type: integer
+          example: 2
+        unitPrice:
+          type: number
+          format: float
+          example: 19.99
+        discountPercentage:
+          type: number
+          format: float
+          example: 5
+        total:
+          type: number
+          format: float
+          example: 39.98
+      type: object
+    PurchaseLinePayload:
+      required:
+        - lineId
+        - bookId
+        - quantity
+        - unitPrice
+        - discountPercentage
+        - total
+      properties:
+        lineId:
+          type: string
+          format: uuid
+          example: 123e4567-e89b-12d3-a456-426614174001
+        bookId:
+          type: string
+          format: uuid
+          example: 123e4567-e89b-12d3-a456-426614174002
+        quantity:
+          type: integer
+          example: 2
+        unitPrice:
+          type: number
+          format: float
+          example: 19.99
+        discountPercentage:
+          type: number
+          format: float
+          example: 5
+        total:
+          type: number
+          format: float
+          example: 39.98
+      type: object
+    Sale:
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: 123e4567-e89b-12d3-a456-426614174000
+        customer:
+          $ref: '#/components/schemas/SaleCustomer'
+        number:
+          type: string
+          example: F-12345
+        invoice:
+          $ref: '#/components/schemas/SaleInvoice'
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/SaleLine'
+        createdBy:
+          type: string
+          example: admin
+        createdAt:
+          type: string
+          format: date-time
+          example: 1685620800
+        updatedBy:
+          type: string
+          example: admin
+        updatedAt:
+          type: string
+          format: date-time
+          example: 1685620800
+      type: object
+    SaleList:
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: 123e4567-e89b-12d3-a456-426614174000
+        customer:
+          $ref: '#/components/schemas/SaleCustomer'
+        number:
+          type: string
+          example: F-12345
+        invoice:
+          $ref: '#/components/schemas/SaleInvoice'
+        createdBy:
+          type: string
+          example: admin
+        createdAt:
+          type: string
+          format: date-time
+          example: 1685620800
+        updatedBy:
+          type: string
+          example: admin
+        updatedAt:
+          type: string
+          format: date-time
+          example: 1685620800
+      type: object
+    SalePayload:
+      required:
+        - customerId
+        - invoice
+        - lines
+      properties:
+        customerId:
+          type: string
+          format: uuid
+          example: 123e4567-e89b-12d3-a456-426614174000
+        invoice:
+          $ref: '#/components/schemas/SaleInvoice'
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/SaleLinePayload'
+      type: object
+    SaleCustomer:
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: 123e4567-e89b-12d3-a456-426614174000
+        name:
+          type: string
+          example: John
+        surname:
+          type: string
+          example: Doe
+        vatNumber:
+          type: string
+          example: 1234567890
+        number:
+          type: string
+          example: SN12546
+      type: object
+    SaleInvoice:
+      properties:
+        date:
+          type: string
+          format: date
+          example: 1685577600
+        amount:
+          type: number
+          format: float
+          example: 100.5
+        taxPercentage:
+          type: number
+          format: float
+          example: 18
+        taxes:
+          type: number
+          format: float
+          example: 18.09
+        total:
+          type: number
+          format: float
+          example: 118.59
+      type: object
+    SaleLine:
+      properties:
+        lineId:
+          type: string
+          format: uuid
+          example: 123e4567-e89b-12d3-a456-426614174000
+        book:
+          properties:
+            id:
+              type: string
+              format: uuid
+              example: 123e4567-e89b-12d3-a456-426614174000
+            title:
+              type: string
+              example: 'The Great Gatsby'
+            isbn:
+              type: string
+              example: 978-3161484100
+          type: object
+        quantity:
+          type: integer
+          example: 2
+        price:
+          type: number
+          format: float
+          example: 50.25
+        discount:
+          type: number
+          format: float
+          example: 5
+        total:
+          type: number
+          format: float
+          example: 95.5
+      type: object
+    SaleLinePayload:
+      required:
+        - bookId
+        - quantity
+        - price
+        - discount
+        - total
+      properties:
+        bookId:
+          type: string
+          format: uuid
+          example: 123e4567-e89b-12d3-a456-426614174000
+        quantity:
+          type: integer
+          example: 2
+        price:
+          type: number
+          format: float
+          example: 50.25
+        discount:
+          type: number
+          format: float
+          example: 5
+        total:
+          type: number
+          format: float
+          example: 95.5
+      type: object
+    SequenceSimulate:
+      properties:
+        number:
+          type: string
+          example: F-15465
+      type: object
+  responses:
+    Success:
+      description: Success
+      content:
+        application/json:
+          schema:
+            properties:
+              data:
+                type: array
+                items:
+                  type: string
+                example: []
+            type: object
+    JWTNotFound:
+      description: 'JWT not Found'
+      content:
+        application/json:
+          schema:
+            properties:
+              message:
+                type: string
+                example: 'JWT not Found'
+              code:
+                type: integer
+                example: 401
+            type: object
+    ObjectNotFound:
+      description: 'Object not Found'
+      content:
+        application/json:
+          schema:
+            properties:
+              message:
+                type: string
+                example: 'Object not found'
+              code:
+                type: integer
+                example: 404
+            type: object
+    BadRequestError:
+      description: 'Bad Request Error'
+      content:
+        application/json:
+          schema:
+            properties:
+              message:
+                type: string
+                example: 'Bad Request Error'
+              code:
+                type: integer
+                example: 400
+            type: object
+    ServerError:
+      description: 'Internal Server Error'
+      content:
+        application/json:
+          schema:
+            properties:
+              message:
+                type: string
+                example: 'Internal Server Error'
+              code:
+                type: integer
+                example: 500
+            type: object
+    ServiceUnavailable:
+      description: 'Server Unavailable'
+      content:
+        application/json:
+          schema:
+            properties:
+              message:
+                type: string
+                example: 'Server Unavailable'
+              code:
+                type: integer
+                example: 503
+            type: object
+tags:
+  -
+    name: Authors
+    description: Authors
+  -
+    name: Books
+    description: Books
+  -
+    name: Borrows
+    description: Borrows
+  -
+    name: Customers
+    description: Customers
+  -
+    name: Editorials
+    description: Editorials
+  -
+    name: Providers
+    description: Providers
+  -
+    name: Purchases
+    description: Purchases
+  -
+    name: Sale
+    description: Sale
+  -
+    name: Sequences
+    description: Sequences
+

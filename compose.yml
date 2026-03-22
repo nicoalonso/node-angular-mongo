@@ -1,0 +1,100 @@
+name: library-node-angular-mongo
+
+services:
+  core:
+    hostname: core-library
+    build:
+      context: docker/node-core
+      dockerfile: develop/Dockerfile
+      args:
+        HOST_USER: ${HOST_USER}
+        HOST_USER_ID: ${HOST_USER_ID}
+        HOST_GROUP: ${HOST_GROUP}
+        HOST_GROUP_ID: ${HOST_GROUP_ID}
+        TIMEZONE: ${TIMEZONE}
+    volumes:
+      - ./core:/app:rw,cached
+    networks:
+      library-node:
+
+  worker:
+    build:
+      context: docker/node-cli/
+      dockerfile: develop/Dockerfile
+      args:
+        HOST_USER: ${HOST_USER}
+        HOST_USER_ID: ${HOST_USER_ID}
+        HOST_GROUP: ${HOST_GROUP}
+        HOST_GROUP_ID: ${HOST_GROUP_ID}
+        TIMEZONE: ${TIMEZONE}
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+        restart: true
+    volumes:
+      - ./core:/app:rw,cached
+    command: ["nest", "start", "--entryFile", "worker", "--watch"]
+    networks:
+      library-node:
+
+  editor:
+    build:
+      context: docker/editor/
+      dockerfile: develop/Dockerfile
+      args:
+        HOST_USER: ${HOST_USER}
+        HOST_USER_ID: ${HOST_USER_ID}
+        HOST_GROUP: ${HOST_GROUP}
+        HOST_GROUP_ID: ${HOST_GROUP_ID}
+        TIMEZONE: ${TIMEZONE}
+    volumes:
+      - ./editor:/app:rw,cached
+    networks:
+      library-node:
+
+  nginx:
+    build:
+      context: .
+      dockerfile: docker/nginx/develop/Dockerfile
+    depends_on:
+      - core
+      - editor
+    volumes:
+      - ./core:/srv/app/core:ro
+    links:
+      - core
+      - editor
+    ports:
+      - "80:80"
+      - "443:443"
+    networks:
+      library-node:
+
+  mongo:
+    image: mongo:6.0.11
+    ports:
+      - "27017:27017"
+    volumes:
+      - ${MONGO_DB_PATH}:/data/db
+      - ${MONGO_CONFIG_PATH}:/data/configdb
+    networks:
+      library-node:
+
+  rabbitmq:
+    hostname: rabbit
+    image: rabbitmq:3-management
+    healthcheck:
+      test: [ "CMD-SHELL", "rabbitmq-diagnostics -q ping" ]
+      interval: 5s
+      timeout: 30s
+      retries: 5
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - ${RABBITMQ_DATA_PATH}:/var/lib/rabbitmq/
+    networks:
+      library-node:
+
+networks:
+  library-node:
